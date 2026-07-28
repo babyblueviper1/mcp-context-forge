@@ -180,6 +180,18 @@ class TestApplyAccessControl:
             assert result == "filtered"
 
     @pytest.mark.asyncio
+    async def test_admin_bypass_with_team_id_is_forwarded_to_filter(self, service, mock_db, query):
+        """DB-admin bypass should still honor an explicit team_id filter."""
+        with (
+            patch("mcpgateway.services.base_service.is_user_admin", return_value=True),
+            patch.object(service, "_apply_visibility_filter", return_value="filtered") as mock_filter,
+        ):
+            result = await service._apply_access_control(query, mock_db, user_email="admin@test.com", token_teams=None, team_id="team-1")
+
+            mock_filter.assert_called_once_with(query, "admin@test.com", ["team-1"], "team-1")
+            assert result == "filtered"
+
+    @pytest.mark.asyncio
     async def test_db_lookup_fallback_no_user_email(self, service, mock_db, query):
         """When token_teams is None and user_email is None (admin bypass), filter out private resources."""
         result = await service._apply_access_control(query, mock_db, user_email=None, token_teams=None)

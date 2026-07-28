@@ -115,6 +115,8 @@ class BaseService(ABC):
         if token_teams is None:
             user_is_admin = user_email and is_user_admin(db, user_email)
             if user_is_admin:
+                if team_id:
+                    return self._apply_visibility_filter(query, user_email, [team_id], team_id)
                 return query.where(
                     or_(
                         model_cls.visibility != "private",
