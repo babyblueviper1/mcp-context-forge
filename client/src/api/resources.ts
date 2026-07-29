@@ -64,4 +64,14 @@ export const resourcesApi = {
     const validId = validateResourceId(id);
     return api.delete(`/resources/${validId}`);
   },
+
+  /**
+   * Set resource state (activate or deactivate)
+   * @param id - The resource ID
+   * @param activate - True to activate, false to deactivate
+   */
+  setState: (id: string, activate: boolean): Promise<void> => {
+    const validId = validateResourceId(id);
+    return api.post(`/resources/${validId}/state?activate=${activate}`);
+  },
 };
